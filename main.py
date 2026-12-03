@@ -55,6 +55,16 @@ def _count_sentence_stops(text):
     return sum(text.count(mark) for mark in (".", "!", "?"))
 
 
+def _has_single_sentence(text):
+    """True when the text holds exactly one sentence.
+
+    A sentence is counted by its ending mark, so a text with one
+    full stop, exclamation, or question mark and no other such mark
+    passes; anything else fails the one-sentence rule.
+    """
+    return _count_sentence_stops(text) == 1
+
+
 def _check_gate(text):
     """Self-check the excuse against the competition gate.
 
@@ -68,12 +78,18 @@ def _check_gate(text):
             "excuse is %d characters, outside the %d to %d gate"
             % (size, MIN_CHARS, MAX_CHARS)
         )
-    if _count_sentence_stops(text) != 1:
+    if not _has_single_sentence(text):
         raise ValueError("excuse must be exactly one sentence")
     if not text.endswith("."):
         raise ValueError("excuse must end with a full stop")
     if text != text.strip():
         raise ValueError("excuse must not have leading or trailing space")
+    if "\n" in text or "\r" in text:
+        raise ValueError("excuse must be a single line with no line breaks")
+    if "  " in text:
+        raise ValueError("excuse must not contain double spaces")
+    if not text.startswith("Sorry I'm late,"):
+        raise ValueError("excuse must open with the agreed apology")
     return text
 
 
